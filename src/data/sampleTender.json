@@ -1,0 +1,16 @@
+{
+  "tenderTitle": "Supply of Office Furniture - Municipal Corp",
+  "summary": "The corporation wants to buy 200 desks and chairs within 60 days.",
+  "deadlines": [
+    { "label": "Bid submission", "date": "2026-12-20" },
+    { "label": "Pre-bid meeting", "date": "2026-12-10" }
+  ],
+  "eligibility": [
+    { "requirement": "2+ years of experience", "met": true },
+    { "requirement": "Annual turnover above 10 lakh", "met": false }
+  ],
+  "risks": [
+    { "level": "high", "text": "Penalty of 2% per week for late delivery" }
+  ],
+  "documentsRequired": ["GST certificate", "PAN card", "Past work proof"]
+}
