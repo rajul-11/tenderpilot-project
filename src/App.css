@@ -412,3 +412,45 @@ summary {
 .error-text {
   color: #dc2626;
 }
+
+.stepper {
+  list-style: none;
+  padding: 0;
+  margin: 24px auto 0;
+  max-width: 360px;
+  text-align: left;
+}
+
+.stepper li {
+  padding: 8px 0 8px 28px;
+  color: #94a3b8;
+  position: relative;
+}
+
+.stepper li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.stepper li.active {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.stepper li.active::before {
+  background: var(--teal);
+}
+
+.stepper li.done {
+  color: var(--muted);
+}
+
+.stepper li.done::before {
+  background: #16a34a;
+}

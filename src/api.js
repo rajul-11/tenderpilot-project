@@ -16,7 +16,8 @@ async function call(method, path, mockKey) {
 }
 
 export const loadDemo = () => call("POST", "/demo/load", "POST /demo/load");
-export const getAnalysis = (id) => call("POST", `/analyze/${id}`, "POST /analyze/1");
+export const getAnalysis = (id, demo = false) =>
+  call("POST", `/analyze/${id}${demo ? "?demo=true" : ""}`, "POST /analyze/1");
 export const getMatch = (id) => call("POST", `/match/${id}`, "POST /match/1");
 export const getChecklist = (id) => call("GET", `/checklist/${id}`, "GET /checklist/1");
 export const getTasks = (id) => call("GET", `/tasks/${id}`, "GET /tasks/1");
@@ -49,5 +50,17 @@ export async function uploadChecklistFile(id, itemId, file) {
     body: form,
   });
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+}
+
+export async function uploadTender(file) {
+  if (USE_MOCK) {
+    await wait(800);
+    return { tender_id: 1, pages: 6 };
+  }
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${BASE}/upload`, { method: "POST", body: form });
+  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
   return res.json();
 }

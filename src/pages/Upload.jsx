@@ -1,35 +1,51 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { loadDemo, uploadTender } from "../api";
 
 export default function Upload() {
   const [file, setFile] = useState(null);
-  const [text, setText] = useState("");
-  const [showText, setShowText] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
-
-  const canAnalyze = file || text.trim().length > 0;
 
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
     const dropped = e.dataTransfer.files[0];
-    if (dropped) setFile(dropped);
+    if (dropped && dropped.type === "application/pdf") setFile(dropped);
   };
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     setLoading(true);
-    setTimeout(() => navigate("/results/1"), 2500);
+    setError(null);
+    try {
+      const { tender_id } = await uploadTender(file);
+      navigate(`/results/${tender_id}`);
+    } catch (e) {
+      setError(e.message);
+      setLoading(false);
+    }
+  };
+
+  const handleDemo = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { tender_id } = await loadDemo();
+      navigate(`/results/${tender_id}?demo=1`);
+    } catch (e) {
+      setError(e.message);
+      setLoading(false);
+    }
   };
 
   if (loading) {
     return (
       <section className="upload">
         <div className="spinner"></div>
-        <h2>Analyzing your tender...</h2>
-        <p className="muted">Reading requirements, deadlines and risks</p>
+        <h2>Uploading your tender...</h2>
       </section>
     );
   }
@@ -37,7 +53,7 @@ export default function Upload() {
   return (
     <section className="upload">
       <h2>Upload your tender</h2>
-      <p className="muted">We'll explain it in plain language.</p>
+      <p className="muted">PDF files only.</p>
 
       <div
         className={`dropbox ${dragging ? "dragging" : ""}`}
@@ -71,24 +87,17 @@ export default function Upload() {
         />
       </div>
 
-      <button className="link" onClick={() => setShowText(!showText)}>
-        {showText ? "Hide text box" : "Paste text instead"}
+      {error && <p className="error-text">{error}</p>}
+
+      <button className="btn btn-big" disabled={!file} onClick={handleAnalyze}>
+        Analyze
       </button>
 
-      {showText && (
-        <textarea
-          placeholder="Paste the tender text here..."
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      )}
-
-      <button
-        className="btn btn-big"
-        disabled={!canAnalyze}
-        onClick={handleAnalyze}
-      >
-        Analyze
+      <p className="muted" style={{ margin: "24px 0 8px" }}>
+        No tender handy?
+      </p>
+      <button className="link" onClick={handleDemo}>
+        Try demo tender
       </button>
     </section>
   );

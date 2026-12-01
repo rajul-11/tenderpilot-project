@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Banner from "../components/Banner";
 import StatusChip from "../components/StatusChip";
 import EvidencePanel from "../components/EvidencePanel";
 import { getAnalysis, getMatch, getChecklist, getTasks } from "../api";
+import Stepper from "../components/Stepper";
 
 const money = (n) =>
   n == null ? "-" : "Rs " + Number(n).toLocaleString("en-IN");
@@ -51,9 +52,18 @@ export default function Results() {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   const [selected, setSelected] = useState(null);
 
+  const [params] = useSearchParams();
+  const demo = params.get("demo") === "1";
+
   useEffect(() => {
-    Promise.all([getAnalysis(id), getMatch(id), getChecklist(id), getTasks(id)])
-      .then(([analysis, match, checklist, tasks]) =>
+    async function load() {
+      try {
+        const analysis = await getAnalysis(id, demo);
+        const match = await getMatch(id);
+        const [checklist, tasks] = await Promise.all([
+          getChecklist(id),
+          getTasks(id),
+        ]);
         setState({
           loading: false,
           error: null,
@@ -63,17 +73,21 @@ export default function Results() {
             items: checklist.items,
             tasks: tasks.tasks,
           },
-        })
-      )
-      .catch((e) => setState({ loading: false, error: e.message, data: null }));
-  }, [id]);
+        });
+      } catch (e) {
+        setState({ loading: false, error: e.message, data: null });
+      }
+    }
+    load();
+  }, [id, demo]);
 
-  if (state.loading) {
+    if (state.loading) {
     return (
       <section className="upload">
         <div className="spinner"></div>
-        <h2>Loading results...</h2>
+        <h2>Analyzing your tender...</h2>
         <p className="muted">This can take up to 30 seconds.</p>
+        <Stepper />
       </section>
     );
   }
