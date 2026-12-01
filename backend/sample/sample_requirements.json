@@ -1,0 +1,100 @@
+{
+  "title": "Supply, Installation and Three-Year Warranty of 50 Desktop Computers",
+  "tender_ref": "SMC/IT/2026-27/014",
+  "deadline": "2026-12-15",
+  "estimated_value": 3850000,
+  "emd_amount": 77000,
+  "required_documents": [
+    "GST registration certificate",
+    "PAN card",
+    "Udyam registration certificate",
+    "CA-certified turnover certificate",
+    "Experience certificates for similar orders",
+    "Manufacturer authorisation certificate (OEM)",
+    "Signed declaration of no blacklisting"
+  ],
+  "requirements": [
+    {
+      "category": "deadline",
+      "description": "Online bid submission closes 15 December 2026, 3:00 PM",
+      "evidence_page": 1,
+      "evidence_text": "Last date and time for online bid submission: 15 December 2026, 3:00 PM.",
+      "confidence": 0.98,
+      "criterion": {"type": "deadline", "value": "2026-12-15"}
+    },
+    {
+      "category": "eligibility",
+      "description": "Valid GST registration and PAN",
+      "evidence_page": 2,
+      "evidence_text": "The bidder must be a registered firm with valid GST registration and PAN.",
+      "confidence": 0.95
+    },
+    {
+      "category": "eligibility",
+      "description": "Valid Udyam registration certificate",
+      "evidence_page": 2,
+      "evidence_text": "The bidder must hold a valid Udyam registration certificate.",
+      "confidence": 0.95
+    },
+    {
+      "category": "turnover",
+      "description": "Minimum average annual turnover of Rs 50,00,000 over the last three financial years",
+      "evidence_page": 2,
+      "evidence_text": "minimum average annual turnover of Rs 50,00,000",
+      "confidence": 0.97,
+      "criterion": {"type": "min_turnover", "value": 5000000}
+    },
+    {
+      "category": "experience",
+      "description": "At least 3 years of experience in supply of IT hardware",
+      "evidence_page": 2,
+      "evidence_text": "at least 3 years of experience in supply of IT hardware",
+      "confidence": 0.96,
+      "criterion": {"type": "min_years", "value": 3}
+    },
+    {
+      "category": "experience",
+      "description": "At least one similar completed order of Rs 20,00,000 or more in the last five years",
+      "evidence_page": 2,
+      "evidence_text": "at least one similar order of value not less than Rs 20,00,000",
+      "confidence": 0.93,
+      "criterion": {"type": "min_project_value", "value": 2000000}
+    },
+    {
+      "category": "emd",
+      "description": "EMD of Rs 77,000 (2 percent of estimated value); MSEs with Udyam may claim exemption",
+      "evidence_page": 3,
+      "evidence_text": "Earnest Money Deposit (EMD) of Rs 77,000",
+      "confidence": 0.96,
+      "criterion": {"type": "emd_amount", "value": 77000}
+    },
+    {
+      "category": "documents",
+      "description": "Manufacturer authorisation certificate (OEM) for the quoted brand",
+      "evidence_page": 4,
+      "evidence_text": "Manufacturer authorisation certificate (OEM authorisation) for the quoted brand",
+      "confidence": 0.9
+    },
+    {
+      "category": "commercial",
+      "description": "Liquidated damages 0.5 percent per week of delay, capped at 10 percent",
+      "evidence_page": 5,
+      "evidence_text": "Liquidated damages of 0.5 percent of the order value per week of delay",
+      "confidence": 0.95
+    },
+    {
+      "category": "commercial",
+      "description": "Performance security of 5 percent of order value within 14 days of the purchase order",
+      "evidence_page": 5,
+      "evidence_text": "performance security of 5 percent of the order value is required within 14 days",
+      "confidence": 0.94
+    },
+    {
+      "category": "commercial",
+      "description": "Delivery and installation within 30 days of the purchase order",
+      "evidence_page": 5,
+      "evidence_text": "Delivery and installation shall be completed within 30 days of the purchase order",
+      "confidence": 0.95
+    }
+  ]
+}

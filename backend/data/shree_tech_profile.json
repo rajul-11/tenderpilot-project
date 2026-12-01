@@ -1,0 +1,29 @@
+{
+  "name": "Shree Tech Solutions (FICTIONAL DEMO DATA)",
+  "sector": "IT hardware supply and AMC",
+  "years_active": 4,
+  "avg_annual_turnover": 4200000,
+  "registrations": {
+    "gst": true,
+    "pan": true,
+    "udyam": true,
+    "other": []
+  },
+  "past_projects": [
+    {
+      "title": "Supply of 40 desktop computers",
+      "client": "Sample Municipal School Board",
+      "value": 2400000,
+      "year": 2025,
+      "has_certificate": true
+    },
+    {
+      "title": "Annual maintenance of 60 PCs",
+      "client": "Sample Co-operative Bank",
+      "value": 600000,
+      "year": 2026,
+      "has_certificate": false
+    }
+  ],
+  "documents_held": ["GST certificate", "PAN card", "Udyam registration"]
+}
