@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic>=2
+pymupdf
+pdfplumber        # fallback extractor, optional if pymupdf installs
+reportlab         # only to regenerate the sample tender PDF
+pytest
+requests          # Gemini calls (app/llm_gemini.py)
+httpx             # for FastAPI TestClient
