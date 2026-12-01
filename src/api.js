@@ -1,4 +1,5 @@
 import mock from "./data/mock.json";
+import profile from "./data/profile.json";
 
 export const BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
@@ -63,4 +64,23 @@ export async function uploadTender(file) {
   const res = await fetch(`${BASE}/upload`, { method: "POST", body: form });
   if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
   return res.json();
+}
+
+export async function ensureProfile() {
+  if (USE_MOCK) return;
+
+  const check = await fetch(`${BASE}/profile`);
+  if (check.ok) return;
+
+  if (check.status === 409) {
+    const res = await fetch(`${BASE}/profile`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profile),
+    });
+    if (!res.ok) throw new Error(`Could not save profile: ${res.status}`);
+    return;
+  }
+
+  throw new Error(`Profile check failed: ${check.status}`);
 }

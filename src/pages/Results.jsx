@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Banner from "../components/Banner";
 import StatusChip from "../components/StatusChip";
 import EvidencePanel from "../components/EvidencePanel";
-import { getAnalysis, getMatch, getChecklist, getTasks } from "../api";
+import { getAnalysis, getMatch, getChecklist, getTasks, ensureProfile } from "../api";
 import Stepper from "../components/Stepper";
 
 const money = (n) =>
@@ -59,6 +59,7 @@ export default function Results() {
     async function load() {
       try {
         const analysis = await getAnalysis(id, demo);
+        await ensureProfile();
         const match = await getMatch(id);
         const [checklist, tasks] = await Promise.all([
           getChecklist(id),
