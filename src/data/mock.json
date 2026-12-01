@@ -1,0 +1,567 @@
+{
+  "_note": "Real shapes produced by the backend code for the fictional sample tender (tender_id 1). Dates are ISO strings. Money fields: criterion.value is a number, tender_value/profile_value are display text. risk/risk_reason drive the red-flag view.",
+  "POST /demo/load": {
+    "tender_id": 1
+  },
+  "POST /upload": {
+    "tender_id": 1,
+    "pages": 5
+  },
+  "POST /analyze/1": {
+    "result": {
+      "title": "Supply, Installation and Three-Year Warranty of 50 Desktop Computers",
+      "tender_ref": "SMC/IT/2026-27/014",
+      "deadline": "2026-12-15",
+      "estimated_value": 3850000,
+      "emd_amount": 77000,
+      "requirements": [
+        {
+          "id": 1,
+          "category": "deadline",
+          "description": "Online bid submission closes 15 December 2026, 3:00 PM",
+          "evidence_page": 1,
+          "evidence_text": "Last date and time for online bid submission: 15 December 2026, 3:00 PM.",
+          "confidence": 0.98,
+          "criterion": {
+            "type": "deadline",
+            "value": "2026-12-15",
+            "note": null
+          },
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 2,
+          "category": "eligibility",
+          "description": "Valid GST registration and PAN",
+          "evidence_page": 2,
+          "evidence_text": "The bidder must be a registered firm with valid GST registration and PAN.",
+          "confidence": 0.95,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 3,
+          "category": "eligibility",
+          "description": "Valid Udyam registration certificate",
+          "evidence_page": 2,
+          "evidence_text": "The bidder must hold a valid Udyam registration certificate.",
+          "confidence": 0.95,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 4,
+          "category": "turnover",
+          "description": "Minimum average annual turnover of Rs 50,00,000 over the last three financial years",
+          "evidence_page": 2,
+          "evidence_text": "minimum average annual turnover of Rs 50,00,000",
+          "confidence": 0.97,
+          "criterion": {
+            "type": "min_turnover",
+            "value": 5000000.0,
+            "note": null
+          },
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 5,
+          "category": "experience",
+          "description": "At least 3 years of experience in supply of IT hardware",
+          "evidence_page": 2,
+          "evidence_text": "at least 3 years of experience in supply of IT hardware",
+          "confidence": 0.96,
+          "criterion": {
+            "type": "min_years",
+            "value": 3.0,
+            "note": null
+          },
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 6,
+          "category": "experience",
+          "description": "At least one similar completed order of Rs 20,00,000 or more in the last five years",
+          "evidence_page": 2,
+          "evidence_text": "at least one similar order of value not less than Rs 20,00,000",
+          "confidence": 0.93,
+          "criterion": {
+            "type": "min_project_value",
+            "value": 2000000.0,
+            "note": null
+          },
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 7,
+          "category": "emd",
+          "description": "EMD of Rs 77,000 (2 percent of estimated value); MSEs with Udyam may claim exemption",
+          "evidence_page": 3,
+          "evidence_text": "Earnest Money Deposit (EMD) of Rs 77,000",
+          "confidence": 0.96,
+          "criterion": {
+            "type": "emd_amount",
+            "value": 77000.0,
+            "note": null
+          },
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 8,
+          "category": "documents",
+          "description": "Manufacturer authorisation certificate (OEM) for the quoted brand",
+          "evidence_page": 4,
+          "evidence_text": "Manufacturer authorisation certificate (OEM authorisation) for the quoted brand",
+          "confidence": 0.9,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 9,
+          "category": "commercial",
+          "description": "Liquidated damages 0.5 percent per week of delay, capped at 10 percent",
+          "evidence_page": 5,
+          "evidence_text": "Liquidated damages of 0.5 percent of the order value per week of delay",
+          "confidence": 0.95,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 10,
+          "category": "commercial",
+          "description": "Performance security of 5 percent of order value within 14 days of the purchase order",
+          "evidence_page": 5,
+          "evidence_text": "performance security of 5 percent of the order value is required within 14 days",
+          "confidence": 0.94,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        },
+        {
+          "id": 11,
+          "category": "commercial",
+          "description": "Delivery and installation within 30 days of the purchase order",
+          "evidence_page": 5,
+          "evidence_text": "Delivery and installation shall be completed within 30 days of the purchase order",
+          "confidence": 0.95,
+          "criterion": null,
+          "status": "not_assessed",
+          "assessment_note": "",
+          "risk": "none",
+          "risk_reason": "",
+          "profile_value": null,
+          "tender_value": null
+        }
+      ],
+      "required_documents": [
+        "GST registration certificate",
+        "PAN card",
+        "Udyam registration certificate",
+        "CA-certified turnover certificate",
+        "Experience certificates for similar orders",
+        "Manufacturer authorisation certificate (OEM)",
+        "Signed declaration of no blacklisting"
+      ]
+    },
+    "warnings": []
+  },
+  "PUT /profile": {
+    "id": 1
+  },
+  "GET /profile": {
+    "id": 1,
+    "name": "Shree Tech Solutions (FICTIONAL DEMO DATA)",
+    "sector": "IT hardware supply and AMC",
+    "years_active": 4.0,
+    "avg_annual_turnover": 4200000,
+    "registrations": {
+      "gst": true,
+      "pan": true,
+      "udyam": true,
+      "other": []
+    },
+    "past_projects": [
+      {
+        "title": "Supply of 40 desktop computers",
+        "client": "Sample Municipal School Board",
+        "value": 2400000,
+        "year": 2025,
+        "has_certificate": true
+      },
+      {
+        "title": "Annual maintenance of 60 PCs",
+        "client": "Sample Co-operative Bank",
+        "value": 600000,
+        "year": 2026,
+        "has_certificate": false
+      }
+    ],
+    "documents_held": [
+      "GST certificate",
+      "PAN card",
+      "Udyam registration"
+    ]
+  },
+  "POST /match/1": {
+    "requirements": [
+      {
+        "id": 1,
+        "category": "deadline",
+        "description": "Online bid submission closes 15 December 2026, 3:00 PM",
+        "evidence_page": 1,
+        "evidence_text": "Last date and time for online bid submission: 15 December 2026, 3:00 PM.",
+        "confidence": 0.98,
+        "criterion": {
+          "type": "deadline",
+          "value": "2026-12-15",
+          "note": null
+        },
+        "status": "likely_meets",
+        "assessment_note": "15 day(s) left.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": "2026-11-30",
+        "tender_value": "2026-12-15"
+      },
+      {
+        "id": 2,
+        "category": "eligibility",
+        "description": "Valid GST registration and PAN",
+        "evidence_page": 2,
+        "evidence_text": "The bidder must be a registered firm with valid GST registration and PAN.",
+        "confidence": 0.95,
+        "criterion": null,
+        "status": "likely_meets",
+        "assessment_note": "Profile lists GST and PAN. Verify certificates are valid and current.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": null,
+        "tender_value": null
+      },
+      {
+        "id": 3,
+        "category": "eligibility",
+        "description": "Valid Udyam registration certificate",
+        "evidence_page": 2,
+        "evidence_text": "The bidder must hold a valid Udyam registration certificate.",
+        "confidence": 0.95,
+        "criterion": null,
+        "status": "likely_meets",
+        "assessment_note": "Profile lists Udyam. Verify certificate is valid.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": null,
+        "tender_value": null
+      },
+      {
+        "id": 4,
+        "category": "turnover",
+        "description": "Minimum average annual turnover of Rs 50,00,000 over the last three financial years",
+        "evidence_page": 2,
+        "evidence_text": "minimum average annual turnover of Rs 50,00,000",
+        "confidence": 0.97,
+        "criterion": {
+          "type": "min_turnover",
+          "value": 5000000.0,
+          "note": null
+        },
+        "status": "potential_gap",
+        "assessment_note": "Stated turnover is Rs 8,00,000 below the requirement.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": "Rs 42,00,000",
+        "tender_value": "Rs 50,00,000"
+      },
+      {
+        "id": 5,
+        "category": "experience",
+        "description": "At least 3 years of experience in supply of IT hardware",
+        "evidence_page": 2,
+        "evidence_text": "at least 3 years of experience in supply of IT hardware",
+        "confidence": 0.96,
+        "criterion": {
+          "type": "min_years",
+          "value": 3.0,
+          "note": null
+        },
+        "status": "likely_meets",
+        "assessment_note": "Years in business meet the requirement. Domain experience still needs proof.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": "4 years",
+        "tender_value": "3 years"
+      },
+      {
+        "id": 6,
+        "category": "experience",
+        "description": "At least one similar completed order of Rs 20,00,000 or more in the last five years",
+        "evidence_page": 2,
+        "evidence_text": "at least one similar order of value not less than Rs 20,00,000",
+        "confidence": 0.93,
+        "criterion": {
+          "type": "min_project_value",
+          "value": 2000000.0,
+          "note": null
+        },
+        "status": "likely_meets",
+        "assessment_note": "Largest project meets the value. Certificate on file.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": "Rs 24,00,000",
+        "tender_value": "Rs 20,00,000"
+      },
+      {
+        "id": 7,
+        "category": "emd",
+        "description": "EMD of Rs 77,000 (2 percent of estimated value); MSEs with Udyam may claim exemption",
+        "evidence_page": 3,
+        "evidence_text": "Earnest Money Deposit (EMD) of Rs 77,000",
+        "confidence": 0.96,
+        "criterion": {
+          "type": "emd_amount",
+          "value": 77000.0,
+          "note": null
+        },
+        "status": "needs_verification",
+        "assessment_note": "Check whether the MSE/Udyam EMD exemption applies, otherwise arrange the deposit.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": null,
+        "tender_value": "Rs 77,000"
+      },
+      {
+        "id": 8,
+        "category": "documents",
+        "description": "Manufacturer authorisation certificate (OEM) for the quoted brand",
+        "evidence_page": 4,
+        "evidence_text": "Manufacturer authorisation certificate (OEM authorisation) for the quoted brand",
+        "confidence": 0.9,
+        "criterion": null,
+        "status": "needs_verification",
+        "assessment_note": "Not found in profile documents. Confirm you can provide it.",
+        "risk": "none",
+        "risk_reason": "",
+        "profile_value": null,
+        "tender_value": null
+      },
+      {
+        "id": 9,
+        "category": "commercial",
+        "description": "Liquidated damages 0.5 percent per week of delay, capped at 10 percent",
+        "evidence_page": 5,
+        "evidence_text": "Liquidated damages of 0.5 percent of the order value per week of delay",
+        "confidence": 0.95,
+        "criterion": null,
+        "status": "not_assessed",
+        "assessment_note": "Contract term. Read and decide.",
+        "risk": "high",
+        "risk_reason": "Late delivery is penalised. Make sure you can meet the delivery date before bidding.",
+        "profile_value": null,
+        "tender_value": null
+      },
+      {
+        "id": 10,
+        "category": "commercial",
+        "description": "Performance security of 5 percent of order value within 14 days of the purchase order",
+        "evidence_page": 5,
+        "evidence_text": "performance security of 5 percent of the order value is required within 14 days",
+        "confidence": 0.94,
+        "criterion": null,
+        "status": "not_assessed",
+        "assessment_note": "Contract term. Read and decide.",
+        "risk": "watch",
+        "risk_reason": "Extra money must be locked up soon after you win.",
+        "profile_value": null,
+        "tender_value": null
+      },
+      {
+        "id": 11,
+        "category": "commercial",
+        "description": "Delivery and installation within 30 days of the purchase order",
+        "evidence_page": 5,
+        "evidence_text": "Delivery and installation shall be completed within 30 days of the purchase order",
+        "confidence": 0.95,
+        "criterion": null,
+        "status": "not_assessed",
+        "assessment_note": "Contract term. Read and decide.",
+        "risk": "watch",
+        "risk_reason": "The delivery window is short. Check stock and logistics.",
+        "profile_value": null,
+        "tender_value": null
+      }
+    ],
+    "disclaimer": "Draft assistance only, not an official eligibility check."
+  },
+  "GET /checklist/1": {
+    "items": [
+      {
+        "requirement_id": null,
+        "document": "GST registration certificate",
+        "status": "uploaded",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "PAN card",
+        "status": "uploaded",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "Udyam registration certificate",
+        "status": "uploaded",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "CA-certified turnover certificate",
+        "status": "missing",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "Experience certificates for similar orders",
+        "status": "missing",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "Manufacturer authorisation certificate (OEM)",
+        "status": "missing",
+        "note": ""
+      },
+      {
+        "requirement_id": null,
+        "document": "Signed declaration of no blacklisting",
+        "status": "missing",
+        "note": ""
+      }
+    ]
+  },
+  "GET /tasks/1": {
+    "tasks": [
+      {
+        "id": null,
+        "title": "Read full tender and confirm eligibility with the issuing office",
+        "priority": "high",
+        "due_date": "2026-12-03",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Collect missing documents (certificates, authorisations, declarations)",
+        "priority": "high",
+        "due_date": "2026-12-06",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Get CA-certified turnover certificate",
+        "priority": "high",
+        "due_date": "2026-12-07",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Arrange EMD or confirm exemption",
+        "priority": "high",
+        "due_date": "2026-12-09",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Review and edit proposal draft",
+        "priority": "medium",
+        "due_date": "2026-12-11",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Final document check against checklist",
+        "priority": "medium",
+        "due_date": "2026-12-13",
+        "status": "todo"
+      },
+      {
+        "id": null,
+        "title": "Upload bid on the portal",
+        "priority": "high",
+        "due_date": "2026-12-14",
+        "status": "todo"
+      }
+    ]
+  },
+  "GET /proposal/1": {
+    "sections": [
+      {
+        "heading": "Cover note",
+        "body": "Shree Tech Solutions (FICTIONAL DEMO DATA) submits this bid for: Supply, Installation and Three-Year Warranty of 50 Desktop Computers (ref SMC/IT/2026-27/014).",
+        "needs_confirmation": false
+      },
+      {
+        "heading": "About the company",
+        "body": "Shree Tech Solutions (FICTIONAL DEMO DATA) operates in IT hardware supply and AMC and has been active for 4 years.",
+        "needs_confirmation": false
+      },
+      {
+        "heading": "Relevant experience",
+        "body": "- Supply of 40 desktop computers for Sample Municipal School Board (2025), value Rs 24,00,000\n- Annual maintenance of 60 PCs for Sample Co-operative Bank (2026), value Rs 6,00,000",
+        "needs_confirmation": true
+      },
+      {
+        "heading": "Compliance statement",
+        "body": "[Needs confirmation] We confirm compliance with the eligibility criteria, subject to submission of supporting documents.",
+        "needs_confirmation": true
+      }
+    ],
+    "disclaimer": "Draft assistance only, not an official eligibility check."
+  }
+}

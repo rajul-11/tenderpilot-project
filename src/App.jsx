@@ -22,7 +22,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/upload" element={<Upload />} />
-        <Route path="/results" element={<Results />} />
+        <Route path="/results/:id" element={<Results />} />
       </Routes>
     </>
   );

@@ -153,3 +153,126 @@
     transform: rotate(360deg);
   }
 }
+
+.banner {
+  background: #fef3c7;
+  color: #92400e;
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.results {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.results h2 {
+  color: var(--navy);
+  font-size: 2rem;
+  margin-bottom: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+  text-align: left;
+  margin-bottom: 32px;
+}
+
+.card-box {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.card-box.wide {
+  grid-column: 1 / -1;
+}
+
+.card-box h3 {
+  color: var(--teal);
+  margin-top: 0;
+}
+
+.card-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.card-box li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.card-box li:last-child {
+  border-bottom: none;
+}
+
+.card-box li.req {
+  display: block;
+}
+
+.req-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 6px 0;
+}
+
+.radar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f1f5f9;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin: 8px 0;
+}
+
+details {
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+summary {
+  color: var(--teal);
+  cursor: pointer;
+}
+
+.evidence {
+  background: #f8fafc;
+  border-left: 3px solid var(--teal);
+  padding: 8px 12px;
+  white-space: pre-line;
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag.green { background: #dcfce7; color: #16a34a; }
+.tag.red { background: #fee2e2; color: #dc2626; }
+.tag.amber { background: #fef3c7; color: #b45309; }
+.tag.grey { background: #e2e8f0; color: #475569; }

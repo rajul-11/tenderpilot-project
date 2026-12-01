@@ -1,10 +1,187 @@
-import data from "../data/sampleTender.json";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import Banner from "../components/Banner";
+import StatusChip from "../components/StatusChip";
+import { getAnalysis, getMatch, getChecklist, getTasks, pdfUrl } from "../api";
+
+const money = (n) =>
+  n == null ? "-" : "Rs " + Number(n).toLocaleString("en-IN");
+
+const fmtDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "-";
+
+function Requirement({ r, id, showRisk }) {
+  const chip = showRisk ? r.risk : r.status;
+  const note = showRisk ? r.risk_reason : r.assessment_note;
+
+  return (
+    <li className="req">
+      <div className="req-top">
+        <span>{r.description}</span>
+        <StatusChip value={chip} />
+      </div>
+      {note && <p className="note">{note}</p>}
+      {r.tender_value && r.profile_value && r.category !== "deadline" && (
+        <div className="radar">
+          <span>
+            Tender needs: <strong>{r.tender_value}</strong>
+          </span>
+          <span>
+            You have: <strong>{r.profile_value}</strong>
+          </span>
+        </div>
+      )}
+      <details>
+        <summary>Evidence (page {r.evidence_page})</summary>
+        <p className="evidence">{r.evidence_text}</p>
+        <a href={pdfUrl(id, r.evidence_page)} target="_blank" rel="noreferrer">
+          Open PDF at this page
+        </a>
+      </details>
+    </li>
+  );
+}
 
 export default function Results() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [state, setState] = useState({ loading: true, error: null, data: null });
+
+  useEffect(() => {
+    Promise.all([getAnalysis(id), getMatch(id), getChecklist(id), getTasks(id)])
+      .then(([analysis, match, checklist, tasks]) =>
+        setState({
+          loading: false,
+          error: null,
+          data: {
+            tender: analysis.result,
+            reqs: match.requirements,
+            items: checklist.items,
+            tasks: tasks.tasks,
+          },
+        })
+      )
+      .catch((e) => setState({ loading: false, error: e.message, data: null }));
+  }, [id]);
+
+  if (state.loading) {
+    return (
+      <section className="upload">
+        <div className="spinner"></div>
+        <h2>Loading results...</h2>
+      </section>
+    );
+  }
+
+  if (state.error) {
+    return (
+      <section className="upload">
+        <h2>Something went wrong</h2>
+        <p className="muted">{state.error}</p>
+        <button className="btn" onClick={() => navigate("/upload")}>
+          Back to upload
+        </button>
+      </section>
+    );
+  }
+
+  const { tender, reqs, items, tasks } = state.data;
+  const byCat = (cats) => reqs.filter((r) => cats.includes(r.category));
+
   return (
-    <section className="upload">
-      <h2>{data.tenderTitle}</h2>
-      <p className="muted">Full results page coming in the next step.</p>
-    </section>
+    <>
+      <Banner />
+      <section className="results">
+        <h2>{tender.title}</h2>
+
+        <div className="grid">
+          <div className="card-box wide">
+            <h3>Tender summary</h3>
+            <ul>
+              <li>
+                <span>Reference</span>
+                <strong>{tender.tender_ref || "-"}</strong>
+              </li>
+              <li>
+                <span>Bid deadline</span>
+                <strong>{fmtDate(tender.deadline)}</strong>
+              </li>
+              <li>
+                <span>Estimated value</span>
+                <strong>{money(tender.estimated_value)}</strong>
+              </li>
+              <li>
+                <span>EMD amount</span>
+                <strong>{money(tender.emd_amount)}</strong>
+              </li>
+            </ul>
+          </div>
+
+          <div className="card-box">
+            <h3>Eligibility</h3>
+            <ul>
+              {byCat(["eligibility", "turnover", "experience", "emd"]).map(
+                (r) => (
+                  <Requirement key={r.id} r={r} id={id} />
+                )
+              )}
+            </ul>
+          </div>
+
+          <div className="card-box">
+            <h3>Risks and red flags</h3>
+            <ul>
+              {reqs
+                .filter((r) => r.risk === "high" || r.risk === "watch")
+                .sort(
+                  (a, b) =>
+                    (a.risk === "high" ? 0 : 1) - (b.risk === "high" ? 0 : 1)
+                )
+                .map((r) => (
+                  <Requirement key={r.id} r={r} id={id} showRisk />
+                ))}
+            </ul>
+          </div>
+
+          <div className="card-box">
+            <h3>Documents required</h3>
+            <ul>
+              {items.map((it) => (
+                <li key={it.document}>
+                  <span>{it.document}</span>
+                  <StatusChip value={it.status} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="card-box">
+            <h3>Deadlines and plan</h3>
+            <ul>
+              {tasks.map((t) => (
+                <li key={t.title}>
+                  <span>
+                    {t.title}
+                    <br />
+                    <small className="muted">Due {fmtDate(t.due_date)}</small>
+                  </span>
+                  <StatusChip value={t.priority} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <button className="link" onClick={() => navigate("/upload")}>
+          Analyze another tender
+        </button>
+      </section>
+    </>
   );
 }

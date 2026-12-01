@@ -21,7 +21,7 @@ export default function Upload() {
 
   const handleAnalyze = () => {
     setLoading(true);
-    setTimeout(() => navigate("/results"), 2500);
+    setTimeout(() => navigate("/results/1"), 2500);
   };
 
   if (loading) {
