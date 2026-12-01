@@ -1,5 +1,5 @@
 {
-  "_note": "Real shapes produced by the backend code for the fictional sample tender (tender_id 1). Dates are ISO strings. Money fields: criterion.value is a number, tender_value/profile_value are display text. risk/risk_reason drive the red-flag view.",
+  "_note": "Real shapes produced by the backend code for the fictional sample tender (tender_id 1). Dates are ISO strings. Money fields: criterion.value is a number, tender_value/profile_value are display text. risk/risk_reason drive the red-flag view. PATCH /checklist/1/items/{item_id} and POST /checklist/1/items/{item_id}/upload return the same shape as GET /checklist/1.",
   "POST /demo/load": {
     "tender_id": 1
   },
@@ -443,48 +443,68 @@
   "GET /checklist/1": {
     "items": [
       {
+        "id": 1,
         "requirement_id": null,
         "document": "GST registration certificate",
         "status": "uploaded",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 2,
         "requirement_id": null,
         "document": "PAN card",
         "status": "uploaded",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 3,
         "requirement_id": null,
         "document": "Udyam registration certificate",
         "status": "uploaded",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 4,
         "requirement_id": null,
         "document": "CA-certified turnover certificate",
         "status": "missing",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 5,
         "requirement_id": null,
         "document": "Experience certificates for similar orders",
         "status": "missing",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 6,
         "requirement_id": null,
         "document": "Manufacturer authorisation certificate (OEM)",
         "status": "missing",
-        "note": ""
+        "note": "",
+        "file_name": null
       },
       {
+        "id": 7,
         "requirement_id": null,
         "document": "Signed declaration of no blacklisting",
         "status": "missing",
-        "note": ""
+        "note": "",
+        "file_name": null
       }
-    ]
+    ],
+    "summary": {
+      "total": 7,
+      "uploaded": 3,
+      "missing": 4,
+      "needs_review": 0
+    }
   },
   "GET /tasks/1": {
     "tasks": [

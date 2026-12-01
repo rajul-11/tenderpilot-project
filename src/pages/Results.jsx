@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Banner from "../components/Banner";
 import StatusChip from "../components/StatusChip";
-import { getAnalysis, getMatch, getChecklist, getTasks, pdfUrl } from "../api";
+import EvidencePanel from "../components/EvidencePanel";
+import { getAnalysis, getMatch, getChecklist, getTasks } from "../api";
 
 const money = (n) =>
   n == null ? "-" : "Rs " + Number(n).toLocaleString("en-IN");
@@ -16,7 +17,7 @@ const fmtDate = (d) =>
       })
     : "-";
 
-function Requirement({ r, id, showRisk }) {
+function Requirement({ r, showRisk, onSelect }) {
   const chip = showRisk ? r.risk : r.status;
   const note = showRisk ? r.risk_reason : r.assessment_note;
 
@@ -37,13 +38,9 @@ function Requirement({ r, id, showRisk }) {
           </span>
         </div>
       )}
-      <details>
-        <summary>Evidence (page {r.evidence_page})</summary>
-        <p className="evidence">{r.evidence_text}</p>
-        <a href={pdfUrl(id, r.evidence_page)} target="_blank" rel="noreferrer">
-          Open PDF at this page
-        </a>
-      </details>
+      <button className="link small" onClick={() => onSelect(r)}>
+        View evidence (page {r.evidence_page})
+      </button>
     </li>
   );
 }
@@ -52,6 +49,7 @@ export default function Results() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, error: null, data: null });
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     Promise.all([getAnalysis(id), getMatch(id), getChecklist(id), getTasks(id)])
@@ -75,6 +73,7 @@ export default function Results() {
       <section className="upload">
         <div className="spinner"></div>
         <h2>Loading results...</h2>
+        <p className="muted">This can take up to 30 seconds.</p>
       </section>
     );
   }
@@ -128,7 +127,7 @@ export default function Results() {
             <ul>
               {byCat(["eligibility", "turnover", "experience", "emd"]).map(
                 (r) => (
-                  <Requirement key={r.id} r={r} id={id} />
+                  <Requirement key={r.id} r={r} onSelect={setSelected} />
                 )
               )}
             </ul>
@@ -144,7 +143,12 @@ export default function Results() {
                     (a.risk === "high" ? 0 : 1) - (b.risk === "high" ? 0 : 1)
                 )
                 .map((r) => (
-                  <Requirement key={r.id} r={r} id={id} showRisk />
+                  <Requirement
+                    key={r.id}
+                    r={r}
+                    showRisk
+                    onSelect={setSelected}
+                  />
                 ))}
             </ul>
           </div>
@@ -153,12 +157,18 @@ export default function Results() {
             <h3>Documents required</h3>
             <ul>
               {items.map((it) => (
-                <li key={it.document}>
+                <li key={it.id ?? it.document}>
                   <span>{it.document}</span>
                   <StatusChip value={it.status} />
                 </li>
               ))}
             </ul>
+            <button
+              className="link small"
+              onClick={() => navigate(`/checklist/${id}`)}
+            >
+              Manage checklist
+            </button>
           </div>
 
           <div className="card-box">
@@ -182,6 +192,12 @@ export default function Results() {
           Analyze another tender
         </button>
       </section>
+
+      <EvidencePanel
+        req={selected}
+        id={id}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

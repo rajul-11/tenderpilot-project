@@ -1,7 +1,7 @@
 import mock from "./data/mock.json";
 
-const BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+export const BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,3 +22,32 @@ export const getChecklist = (id) => call("GET", `/checklist/${id}`, "GET /checkl
 export const getTasks = (id) => call("GET", `/tasks/${id}`, "GET /tasks/1");
 export const getProposal = (id) => call("GET", `/proposal/${id}`, "GET /proposal/1");
 export const pdfUrl = (id, page) => `${BASE}/tenders/${id}/pdf#page=${page}`;
+
+export async function patchChecklistItem(id, itemId, changes) {
+  if (USE_MOCK) {
+    await wait(200);
+    return null;
+  }
+  const res = await fetch(`${BASE}/checklist/${id}/items/${itemId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+}
+
+export async function uploadChecklistFile(id, itemId, file) {
+  if (USE_MOCK) {
+    await wait(300);
+    return null;
+  }
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${BASE}/checklist/${id}/items/${itemId}/upload`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+}
