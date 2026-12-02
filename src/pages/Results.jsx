@@ -57,26 +57,45 @@ export default function Results() {
 
   useEffect(() => {
         async function load() {
-      try {
-        const analysis = await getAnalysis(id, demo);
-        await ensureProfile();
-        const match = await getMatch(id);
-        const checklist = await getChecklist(id);
-        const tasks = await getTasks(id);
-        setState({
-          loading: false,
-          error: null,
-          data: {
-            tender: analysis.result,
-            reqs: match.requirements,
-            items: checklist.items,
-            tasks: tasks.tasks,
-          },
-        });
-      } catch (e) {
-        setState({ loading: false, error: e.message, data: null });
+        try {
+          const cacheKey = `tp-analysis-${id}`;
+        let cached = null;
+        try {
+          cached = JSON.parse(sessionStorage.getItem(cacheKey));
+          } catch {
+          cached = null;
+          }
+
+          let tender, reqs;
+          if (cached) {
+            tender = cached.tender;
+            reqs = cached.reqs;
+          } else {
+            const analysis = await getAnalysis(id, demo);
+            await ensureProfile();
+            const match = await getMatch(id);
+            tender = analysis.result;
+            reqs = match.requirements;
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify({ tender, reqs }));
+            } catch {
+            /* storage full or blocked: ignore */
+            }
+          }
+
+          const checklist = await getChecklist(id);
+          const tasks = await getTasks(id);
+
+          setState({
+            loading: false,
+            error: null,
+            data: { tender, reqs, items: checklist.items, tasks: tasks.tasks },
+          });
+        } catch (e) {
+          setState({ loading: false, error: e.message, data: null });
+        }
       }
-    }
+        
     load();
   }, [id, demo]);
 

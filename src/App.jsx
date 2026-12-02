@@ -7,6 +7,8 @@ import Upload from "./pages/Upload";
 import Results from "./pages/Results";
 import Checklist from "./pages/Checklist";
 import Proposal from "./pages/Proposal";
+import Footer from "./Components/Footer";
+
 
 function Landing() {
   return (
