@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Banner from "../components/Banner";
-import StatusChip from "../components/StatusChip";
+import Banner from "../Components/Banner";
+import StatusChip from "../Components/StatusChip";
 import {
   getChecklist,
   patchChecklistItem,

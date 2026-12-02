@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import Banner from "../components/Banner";
-import StatusChip from "../components/StatusChip";
-import EvidencePanel from "../components/EvidencePanel";
+import Banner from "../Components/Banner";
+import StatusChip from "../Components/StatusChip";
+import EvidencePanel from "../Components/EvidencePanel";
 import { getAnalysis, getMatch, getChecklist, getTasks, ensureProfile } from "../api";
-import Stepper from "../components/Stepper";
+import Stepper from "../Components/Stepper";
 
 const money = (n) =>
   n == null ? "-" : "Rs " + Number(n).toLocaleString("en-IN");
