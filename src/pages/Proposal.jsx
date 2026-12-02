@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Banner from "../components/Banner";
+import Banner from "../Components/Banner";
 import { getProposal } from "../api";
 
 export default function Proposal() {
