@@ -6,6 +6,7 @@ import HowItWorks from "./components/HowItWorks";
 import Upload from "./pages/Upload";
 import Results from "./pages/Results";
 import Checklist from "./pages/Checklist";
+import Proposal from "./pages/Proposal";
 
 function Landing() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="/upload" element={<Upload />} />
         <Route path="/results/:id" element={<Results />} />
         <Route path="/checklist/:id" element={<Checklist />} />
+        <Route path="/proposal/:id" element={<Proposal />} />
       </Routes>
     </>
   );

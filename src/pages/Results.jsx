@@ -56,15 +56,13 @@ export default function Results() {
   const demo = params.get("demo") === "1";
 
   useEffect(() => {
-    async function load() {
+        async function load() {
       try {
         const analysis = await getAnalysis(id, demo);
         await ensureProfile();
         const match = await getMatch(id);
-        const [checklist, tasks] = await Promise.all([
-          getChecklist(id),
-          getTasks(id),
-        ]);
+        const checklist = await getChecklist(id);
+        const tasks = await getTasks(id);
         setState({
           loading: false,
           error: null,
@@ -202,7 +200,11 @@ export default function Results() {
             </ul>
           </div>
         </div>
-
+<div className="actions">
+  <button className="btn" onClick={() => navigate(`/proposal/${id}`)}>
+    Open proposal draft
+  </button>
+</div>
         <button className="link" onClick={() => navigate("/upload")}>
           Analyze another tender
         </button>
