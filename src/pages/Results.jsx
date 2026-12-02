@@ -219,11 +219,11 @@ export default function Results() {
             </ul>
           </div>
         </div>
-<div className="actions">
-  <button className="btn" onClick={() => navigate(`/proposal/${id}`)}>
-    Open proposal draft
-  </button>
-</div>
+      <div className="actions">
+        <button className="btn" onClick={() => navigate(`/proposal/${id}`)}>
+          Open proposal draft
+        </button>
+      </div>
         <button className="link" onClick={() => navigate("/upload")}>
           Analyze another tender
         </button>
