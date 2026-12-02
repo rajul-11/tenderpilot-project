@@ -43,6 +43,22 @@ def checklist_summary(items) -> dict:
     return {"total": len(items), **counts}
 
 
+def tasks_summary(tasks, today: date | None = None) -> dict:
+    """Counts for the readiness dashboard. Overdue = not done and due before today."""
+    today = today or date.today()
+    counts = {"todo": 0, "in_progress": 0, "done": 0}
+    overdue = 0
+    open_dates = []
+    for t in tasks:
+        counts[t.status] += 1
+        if t.status != "done":
+            open_dates.append(t.due_date)
+            if t.due_date < today:
+                overdue += 1
+    return {"total": len(tasks), **counts, "overdue": overdue,
+            "next_due": min(open_dates).isoformat() if open_dates else None}
+
+
 def _match_core(req: Requirement, profile: BusinessProfile, today: date | None = None) -> Requirement:
     today = today or date.today()
     out = req.model_copy(deep=True)

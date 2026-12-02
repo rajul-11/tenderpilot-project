@@ -114,6 +114,21 @@ class Task(BaseModel):
     status: Literal["todo", "in_progress", "done"] = "todo"
 
 
+class TaskUpdate(BaseModel):
+    """Body of PATCH /tasks/{tender_id}/items/{task_id}. Send only what changes."""
+    title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    priority: Optional[Literal["high", "medium", "low"]] = None
+    due_date: Optional[date] = None
+    status: Optional[Literal["todo", "in_progress", "done"]] = None
+
+
+class TaskCreate(BaseModel):
+    """Body of POST /tasks/{tender_id}: add your own task to the plan."""
+    title: str = Field(min_length=1, max_length=200)
+    priority: Literal["high", "medium", "low"] = "medium"
+    due_date: date
+
+
 class ProposalSection(BaseModel):
     heading: str
     body: str

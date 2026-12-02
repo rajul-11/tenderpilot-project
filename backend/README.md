@@ -9,7 +9,7 @@ Frontend developers: start with **API_CONTRACT.md**.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m pytest -q                       # core logic: 36 tests
+python -m pytest -q                       # core logic: 37 tests
 
 $env:GEMINI_API_KEY = "your-key"          # never commit the key
 python -m uvicorn app.main:app --reload   # then open http://127.0.0.1:8000/docs
@@ -40,8 +40,8 @@ Optional: `$env:GEMINI_MODEL = "model-a,model-b"` sets which models to try, in o
 
 ## Status
 
-- Tested (36 passing): schemas, DB, extraction and evidence check, Gemini client (with fake HTTP),
-  matching, red-flag tagging, saved checklist, tasks, proposal, requirement ids.
+- Tested (37 passing): schemas, DB, extraction and evidence check, Gemini client (with fake HTTP),
+  matching, red-flag tagging, saved checklist, saved editable tasks, proposal, requirement ids.
 - Run by hand on the sample tender: `/demo/load`, `/match`, and `/analyze` with Gemini.
-- Not yet run by hand: the checklist PATCH and upload endpoints.
+- Not yet run by hand: the checklist PATCH and upload endpoints, and the tasks PATCH and POST endpoints.
 - Not yet built: proposal via AI, AI checking of uploaded documents, deployment.

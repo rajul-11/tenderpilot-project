@@ -24,7 +24,9 @@ Base URL: `http://127.0.0.1:8000` (put it in one setting, e.g. `VITE_API_BASE`, 
 | `GET /checklist/{id}` | - | `{items: [...], summary: {total, uploaded, missing, needs_review}}`. Saved, so statuses survive a refresh. Item: `{id, document, status, note, file_name}` with status `uploaded`, `missing` or `needs_review`. |
 | `PATCH /checklist/{id}/items/{item_id}` | JSON `{status?, note?}` (send only what changes) | same as `GET /checklist/{id}`, updated |
 | `POST /checklist/{id}/items/{item_id}/upload` | multipart `file` (PDF, PNG or JPG, max 10 MB) | same as `GET /checklist/{id}`. Sets the item to `uploaded`. The file's contents are not checked, so the note says to review it. |
-| `GET /tasks/{id}` | - | `{tasks: [...]}` (back-planned from the deadline) |
+| `GET /tasks/{id}` | - | `{tasks: [...], summary: {total, todo, in_progress, done, overdue, next_due}}`. Back-planned from the deadline on the first request, then saved. Task: `{id, title, priority, due_date, status}`, priority `high`/`medium`/`low`, status `todo`/`in_progress`/`done`, sorted by due date. |
+| `PATCH /tasks/{id}/items/{task_id}` | JSON `{title?, priority?, due_date?, status?}` (send only what changes; `due_date` is `YYYY-MM-DD`) | same as `GET /tasks/{id}`, updated |
+| `POST /tasks/{id}` | JSON `{title, priority?, due_date}` | same as `GET /tasks/{id}`, with the new task added (status `todo`) |
 | `GET /proposal/{id}` | - | `{sections: [...], disclaimer}` |
 | `GET /tenders/{id}/pdf` | - | the PDF file. Open with `#page=N` for the evidence viewer. |
 | `GET /tenders/{id}/pages` | - | `{pages: [text per page]}` (index 0 is page 1) |

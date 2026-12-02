@@ -202,6 +202,42 @@ def test_checklist_is_stored_editable_and_summarised(tmp_path, result, profile):
     assert get_checklist(conn, 1) == []                                        # rebuilt on next request
 
 
+def test_tasks_are_stored_editable_and_summarised(tmp_path, result):
+    from app.db import add_task, get_tasks, save_requirements, seed_tasks, update_task
+    from app.matching import tasks_summary
+    from app.schemas import Task
+
+    today = date(2026, 12, 1)
+    conn = init_db(str(tmp_path / "tk.db"))
+    conn.execute("INSERT INTO tenders(title,file_path) VALUES('t','x.pdf')")
+    conn.execute("INSERT INTO tenders(title,file_path) VALUES('u','y.pdf')")
+    seed_tasks(conn, 1, build_tasks(date(2026, 12, 15), today=today))
+    rows = get_tasks(conn, 1)
+    assert len(rows) == 7 and all(isinstance(r["id"], int) for r in rows)
+    assert [r["due_date"] for r in rows] == sorted(r["due_date"] for r in rows)
+    assert tasks_summary([Task(**r) for r in rows], today) == {
+        "total": 7, "todo": 7, "in_progress": 0, "done": 0, "overdue": 0, "next_due": "2026-12-03"}
+
+    assert update_task(conn, 1, rows[0]["id"], status="done")
+    assert update_task(conn, 1, rows[1]["id"], status="in_progress", priority="low", due_date="2026-11-30")
+    rows = get_tasks(conn, 1)
+    changed = next(r for r in rows if r["status"] == "in_progress")
+    assert changed["priority"] == "low" and changed["due_date"] == "2026-11-30"
+    assert changed["title"].startswith("Collect missing documents")  # fields not sent stay as they were
+    assert tasks_summary([Task(**r) for r in rows], today) == {
+        "total": 7, "todo": 5, "in_progress": 1, "done": 1, "overdue": 1, "next_due": "2026-11-30"}
+
+    new_id = add_task(conn, 1, "Call the CA", "high", "2026-12-02")
+    rows = get_tasks(conn, 1)
+    assert len(rows) == 8 and any(r["id"] == new_id and r["status"] == "todo" for r in rows)
+
+    assert not update_task(conn, 1, 9999, status="done")                 # no such task
+    assert not update_task(conn, 2, rows[0]["id"], status="todo")        # other tender's task
+
+    save_requirements(conn, 1, result.model_copy(deep=True))             # re-analysis
+    assert get_tasks(conn, 1) == []                                      # rebuilt on next request
+
+
 def test_db_schema(tmp_path):
     conn = init_db(str(tmp_path / "t.db"))
     names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}

@@ -1,5 +1,5 @@
 {
-  "_note": "Real shapes produced by the backend code for the fictional sample tender (tender_id 1). Dates are ISO strings. Money fields: criterion.value is a number, tender_value/profile_value are display text. risk/risk_reason drive the red-flag view. PATCH /checklist/1/items/{item_id} and POST /checklist/1/items/{item_id}/upload return the same shape as GET /checklist/1.",
+  "_note": "Real shapes produced by the backend code for the fictional sample tender (tender_id 1). Dates are ISO strings. Money fields: criterion.value is a number, tender_value/profile_value are display text. risk/risk_reason drive the red-flag view. PATCH and POST endpoints for the checklist and tasks return the same shape as the matching GET.",
   "POST /demo/load": {
     "tender_id": 1
   },
@@ -509,55 +509,63 @@
   "GET /tasks/1": {
     "tasks": [
       {
-        "id": null,
+        "id": 1,
         "title": "Read full tender and confirm eligibility with the issuing office",
         "priority": "high",
         "due_date": "2026-12-03",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 2,
         "title": "Collect missing documents (certificates, authorisations, declarations)",
         "priority": "high",
         "due_date": "2026-12-06",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 3,
         "title": "Get CA-certified turnover certificate",
         "priority": "high",
         "due_date": "2026-12-07",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 4,
         "title": "Arrange EMD or confirm exemption",
         "priority": "high",
         "due_date": "2026-12-09",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 5,
         "title": "Review and edit proposal draft",
         "priority": "medium",
         "due_date": "2026-12-11",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 6,
         "title": "Final document check against checklist",
         "priority": "medium",
         "due_date": "2026-12-13",
         "status": "todo"
       },
       {
-        "id": null,
+        "id": 7,
         "title": "Upload bid on the portal",
         "priority": "high",
         "due_date": "2026-12-14",
         "status": "todo"
       }
-    ]
+    ],
+    "summary": {
+      "total": 7,
+      "todo": 7,
+      "in_progress": 0,
+      "done": 0,
+      "overdue": 0,
+      "next_due": "2026-12-03"
+    }
   },
   "GET /proposal/1": {
     "sections": [

@@ -20,9 +20,11 @@ from fastapi.responses import FileResponse
 
 from . import db
 from .extraction import extract_requirements
-from .matching import build_checklist, build_proposal, build_tasks, checklist_summary, match_all
+from .matching import (build_checklist, build_proposal, build_tasks, checklist_summary, match_all,
+                       tasks_summary)
 from .pdf_extract import extract_pages
-from .schemas import BusinessProfile, ChecklistItem, ChecklistUpdate, ExtractionResult, Task
+from .schemas import (BusinessProfile, ChecklistItem, ChecklistUpdate, ExtractionResult, Task,
+                      TaskCreate, TaskUpdate)
 
 ROOT = Path(__file__).resolve().parent.parent
 UPLOADS = ROOT / "uploads"
@@ -182,12 +184,43 @@ async def checklist_upload(tender_id: int, item_id: int, file: UploadFile = File
     return _checklist_response(tender_id)
 
 
+def _tasks(tender_id: int) -> list[Task]:
+    rows = db.get_tasks(conn, tender_id)
+    if not rows:  # first request: back-plan from the deadline, then keep it
+        ex = _extraction(tender_id)
+        if not ex.deadline:
+            raise HTTPException(409, "no deadline extracted for this tender")
+        db.seed_tasks(conn, tender_id, build_tasks(ex.deadline))
+        rows = db.get_tasks(conn, tender_id)
+    return [Task(**r) for r in rows]
+
+
+def _tasks_response(tender_id: int):
+    items = _tasks(tender_id)
+    return {"tasks": items, "summary": tasks_summary(items)}
+
+
 @app.get("/tasks/{tender_id}")
 def tasks(tender_id: int):
-    ex = _extraction(tender_id)
-    if not ex.deadline:
-        raise HTTPException(409, "no deadline extracted for this tender")
-    return {"tasks": build_tasks(ex.deadline)}
+    return _tasks_response(tender_id)
+
+
+@app.post("/tasks/{tender_id}")
+def task_create(tender_id: int, body: TaskCreate):
+    _tasks(tender_id)  # makes sure the plan exists
+    db.add_task(conn, tender_id, body.title, body.priority, body.due_date.isoformat())
+    return _tasks_response(tender_id)
+
+
+@app.patch("/tasks/{tender_id}/items/{task_id}")
+def task_update(tender_id: int, task_id: int, body: TaskUpdate):
+    _tasks(tender_id)
+    ok = db.update_task(conn, tender_id, task_id, title=body.title, priority=body.priority,
+                        due_date=body.due_date.isoformat() if body.due_date else None,
+                        status=body.status)
+    if not ok:
+        raise HTTPException(404, "task not found")
+    return _tasks_response(tender_id)
 
 
 @app.get("/proposal/{tender_id}")

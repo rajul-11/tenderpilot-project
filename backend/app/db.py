@@ -94,6 +94,7 @@ def save_requirements(conn: sqlite3.Connection, tender_id: int, result) -> None:
     # A new analysis can change the list of required documents, so the checklist is rebuilt
     # (and any statuses or uploads on it are cleared) the next time it is requested.
     conn.execute("DELETE FROM checklist_items WHERE tender_id=?", (tender_id,))
+    conn.execute("DELETE FROM tasks WHERE tender_id=?", (tender_id,))  # the deadline may have changed
     for r in result.requirements:
         cur = conn.execute(
             "INSERT INTO requirements(tender_id,category,description,evidence_page,evidence_text,req_json)"
@@ -134,6 +135,42 @@ def update_checklist_item(conn: sqlite3.Connection, tender_id: int, item_id: int
                           ("file_name", file_name), ("file_path", file_path)):
         if value is not None:
             conn.execute(f"UPDATE checklist_items SET {column}=? WHERE id=?", (value, item_id))
+    conn.commit()
+    return True
+
+
+def seed_tasks(conn: sqlite3.Connection, tender_id: int, tasks) -> None:
+    """Store the first version of a tender's plan (tasks are Task models)."""
+    for t in tasks:
+        conn.execute("INSERT INTO tasks(tender_id,title,priority,due_date,status) VALUES(?,?,?,?,?)",
+                     (tender_id, t.title, t.priority, t.due_date.isoformat(), t.status))
+    conn.commit()
+
+
+def get_tasks(conn: sqlite3.Connection, tender_id: int) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, title, priority, due_date, status FROM tasks WHERE tender_id=? ORDER BY due_date, id",
+        (tender_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def add_task(conn: sqlite3.Connection, tender_id: int, title: str, priority: str, due_date: str) -> int:
+    cur = conn.execute("INSERT INTO tasks(tender_id,title,priority,due_date,status) VALUES(?,?,?,?, 'todo')",
+                       (tender_id, title, priority, due_date))
+    conn.commit()
+    return cur.lastrowid
+
+
+def update_task(conn: sqlite3.Connection, tender_id: int, task_id: int, *,
+                title=None, priority=None, due_date=None, status=None) -> bool:
+    """Change only the fields that are given (due_date as an ISO string). False if not on this tender."""
+    row = conn.execute("SELECT id FROM tasks WHERE id=? AND tender_id=?", (task_id, tender_id)).fetchone()
+    if not row:
+        return False
+    for column, value in (("title", title), ("priority", priority),
+                          ("due_date", due_date), ("status", status)):
+        if value is not None:
+            conn.execute(f"UPDATE tasks SET {column}=? WHERE id=?", (value, task_id))
     conn.commit()
     return True
 
