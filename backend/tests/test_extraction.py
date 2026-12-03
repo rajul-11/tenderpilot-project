@@ -64,3 +64,24 @@ def test_llm_wrapper_handles_fenced_json_and_retries(pages, raw):
 def test_llm_wrapper_gives_up(pages):
     with pytest.raises(RuntimeError):
         extract_requirements(pages, lambda _p: "not json", retries=1)
+
+
+def test_placeholder_documents_are_replaced_by_one_atc_note():
+    from app.extraction import clean_required_documents
+
+    docs = ["OEM Authorization Certificate", "Additional Doc 1 (Requested in ATC)",
+            "Additional Doc 2 (Requested in ATC)", "additional document-4 (Requested in ATC)"]
+    out, removed = clean_required_documents(docs)
+    assert removed == 3
+    assert out[0] == "OEM Authorization Certificate"
+    assert len(out) == 2 and "ATC" in out[1]
+
+
+def test_real_documents_are_left_alone():
+    from app.extraction import clean_required_documents
+
+    docs = ["Annexure-D declaration (GeM GTC Clause 29)", "Udyam registration certificate"]
+    assert clean_required_documents(docs) == (docs, 0)
+    # when the model already names the ATC documents, no generic note is added
+    out, removed = clean_required_documents(["Declaration as per ATC clause 1(a)", "Additional Doc 2"])
+    assert removed == 1 and out == ["Declaration as per ATC clause 1(a)"]
