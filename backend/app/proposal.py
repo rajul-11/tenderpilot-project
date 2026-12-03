@@ -155,15 +155,23 @@ def generate_proposal(result: ExtractionResult, matched: list[Requirement], prof
                       llm: Callable[[str], str]) -> tuple[list[ProposalSection], str, str]:
     """Return (sections, source, note). source is "ai" or "template"; note says why the template was used."""
     facts = build_facts(result, matched, profile)
-    try:
-        data = _json_from(llm(build_prompt(facts)))
-        sections = [
-            ProposalSection(heading=str(s["heading"]).strip(), body=str(s["body"]).strip(),
-                            needs_confirmation=bool(s.get("needs_confirmation", False)))
-            for s in data["sections"][:10] if str(s.get("body", "")).strip() and str(s.get("heading", "")).strip()
-        ]
-        if len(sections) < 4:
-            raise ValueError("fewer than 4 usable sections")
-    except Exception as e:  # any AI-step failure: the person still gets a usable draft
-        return build_proposal(result, profile), "template", f"AI draft unavailable ({type(e).__name__}); showing the basic template"
-    return check_sections(sections, facts, matched), "ai", ""
+    prompt = build_prompt(facts)
+    reason = "no attempt"
+    for attempt in range(2):  # one retry: a model sometimes returns a broken reply once
+        reply = ""
+        try:
+            reply = llm(prompt)
+            data = _json_from(reply)
+            sections = [
+                ProposalSection(heading=str(s["heading"]).strip(), body=str(s["body"]).strip(),
+                                needs_confirmation=bool(s.get("needs_confirmation", False)))
+                for s in data["sections"][:10] if str(s.get("body", "")).strip() and str(s.get("heading", "")).strip()
+            ]
+            if len(sections) < 4:
+                raise ValueError("fewer than 4 usable sections")
+            return check_sections(sections, facts, matched), "ai", ""
+        except Exception as e:  # any AI-step failure: the person still gets a usable draft
+            reason = f"{type(e).__name__}: {str(e)[:100]}"
+            if reply:  # shows up in the Render logs so a bad reply can be inspected
+                print(f"[proposal] unusable reply (attempt {attempt + 1}, {reason}): {reply[:800]!r}", flush=True)
+    return build_proposal(result, profile), "template", f"AI draft unavailable ({reason}); showing the basic template"

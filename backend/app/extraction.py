@@ -62,11 +62,25 @@ def build_prompt(pages: list[str]) -> str:
 
 
 def _json_from(text: str) -> dict:
+    """Pull the first JSON object out of an LLM reply.
+
+    Tolerates ```json fences, prose before or after the object, raw line breaks inside strings and
+    trailing commas, which models produce even when asked for strict JSON.
+    """
     text = text.strip()
-    m = re.search(r"\{.*\}", text, re.DOTALL)  # tolerate ```json fences or stray prose
-    if not m:
+    start = text.find("{")
+    if start < 0:
         raise ValueError("no JSON object in LLM output")
-    return json.loads(m.group(0))
+    body = text[start:]
+    decoder = json.JSONDecoder(strict=False)  # strict=False allows raw newlines inside strings
+    try:
+        obj, _ = decoder.raw_decode(body)  # stops at the end of the first complete object
+    except json.JSONDecodeError:
+        cleaned = re.sub(r",\s*([}\]])", r"\1", body)  # drop trailing commas
+        obj, _ = decoder.raw_decode(cleaned)
+    if not isinstance(obj, dict):
+        raise ValueError("LLM output is not a JSON object")
+    return obj
 
 
 _PLACEHOLDER_DOC = re.compile(r"^\s*additional\s+doc(ument)?s?\s*[-#]?\s*\d+\b", re.IGNORECASE)

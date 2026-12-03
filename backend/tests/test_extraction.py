@@ -85,3 +85,24 @@ def test_real_documents_are_left_alone():
     # when the model already names the ATC documents, no generic note is added
     out, removed = clean_required_documents(["Declaration as per ATC clause 1(a)", "Additional Doc 2"])
     assert removed == 1 and out == ["Declaration as per ATC clause 1(a)"]
+
+
+@pytest.mark.parametrize("reply", [
+    '```json\n{"a": 1}\n```',
+    'Here you go: {"a": 1} hope that helps {not json}',
+    '{"a": 1,}',
+    '{"a": "line one\nline two"}',                    # raw line break inside a string
+    '{"a": [1, 2,], "b": {"c": 3,},}',
+])
+def test_json_from_tolerates_common_model_mistakes(reply):
+    from app.extraction import _json_from
+
+    assert "a" in _json_from(reply)
+
+
+def test_json_from_rejects_non_json():
+    from app.extraction import _json_from
+
+    for bad in ["no json here", "[1, 2, 3]", "{broken"]:
+        with pytest.raises(Exception):
+            _json_from(bad)

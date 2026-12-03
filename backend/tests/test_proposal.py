@@ -107,6 +107,20 @@ def test_unusable_reply_falls_back_to_template(result, profile, matched, reply):
     assert source == "template" and len(sections) >= 4 and "template" in note
 
 
+def test_one_bad_reply_is_retried(result, profile, matched):
+    replies = iter(["sorry, something went wrong", _draft()])
+    sections, source, _ = generate_proposal(result, matched, profile, lambda p: next(replies))
+    assert source == "ai" and len(sections) == 8
+
+
+def test_raw_line_breaks_in_the_reply_are_accepted(result, profile, matched):
+    # a model that puts real line breaks inside the JSON strings (the "- " lists) used to break parsing
+    reply = _draft().replace("\\n", "\n")
+    assert "\n- GST" in reply or "\n" in reply
+    sections, source, _ = generate_proposal(result, matched, profile, lambda p: reply)
+    assert source == "ai"
+
+
 def test_llm_error_falls_back_to_template(result, profile, matched):
     def boom(prompt):
         raise RuntimeError("Gemini overloaded")
