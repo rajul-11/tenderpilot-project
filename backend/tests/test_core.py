@@ -247,3 +247,28 @@ def test_db_schema(tmp_path):
     conn.execute("INSERT INTO requirements(tender_id,req_json) VALUES(1,'{}')")
     conn.execute("DELETE FROM tenders WHERE id=1")
     assert conn.execute("SELECT COUNT(*) c FROM requirements").fetchone()["c"] == 0  # cascade works
+
+
+# ---- real-world bilingual tender (GeM bid document) ----
+
+def test_clean_page_text_drops_hindi_garbage_keeps_english():
+    from app.pdf_extract import clean_page_text
+
+    raw = ("(cid:1)बड सं(cid:62)या/Bid Number: GEM/2026/B/8088107\n"
+           "(cid:1)(cid:1)बबडड दद(cid:39)(cid:39)ततााववेज़ेज़\n"
+           "ममं(cid:32)ं(cid:32)ााललयय//रराा(cid:33)(cid:33)यय ककाा ननाामम/Ministry/State Name Pmo")
+    out = clean_page_text(raw)
+    assert "cid" not in out
+    assert not any("ऀ" <= ch <= "ॿ" for ch in out)
+    assert "Bid Number: GEM/2026/B/8088107" in out
+    assert "Ministry/State Name Pmo" in out
+    assert out.count("\n") == 1  # the all-Hindi line disappears completely
+
+
+def test_evidence_matches_when_pdf_breaks_words_across_lines():
+    pages = ["Date of delivery of the Stores stipulated in the Contract, shall be the essence of the Contract a\n"
+             "nd delivery of Stores must be completed by the dates specified therein."]
+    assert evidence_on_page(pages, 1, "essence of the Contract and delivery of Stores must be completed")
+    assert find_page(pages, "essence of the Contract and delivery of Stores") == 1
+    assert not evidence_on_page(pages, 1, "essence of the Contract and payment of Stores")
+    assert not evidence_on_page(pages, 1, "   ")
