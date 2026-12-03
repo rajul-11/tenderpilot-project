@@ -285,3 +285,13 @@ def test_page_footers_are_removed_and_clause_across_two_pages_is_found():
     assert not evidence_on_page(pages, 2, quote)          # not wholly on one page...
     assert find_page(pages, quote) == 2                   # ...but found where it starts
     assert find_page(pages, "an invented sentence that is nowhere") is None
+
+
+def test_checklist_never_lists_placeholder_documents(profile):
+    result = ExtractionResult(title="t", requirements=[], required_documents=[
+        "OEM Authorization Certificate", "Additional Doc 1 (Requested in ATC)",
+        "Additional Doc 2 (Requested in ATC)", "Mandate Form and Annexure-F for GST Declaration"])
+    names = [i.document for i in build_checklist(result, profile)]
+    assert not any(n.lower().startswith(("additional doc 1", "additional doc 2")) for n in names)
+    assert "OEM Authorization Certificate" in names and "Mandate Form and Annexure-F for GST Declaration" in names
+    assert sum("ATC" in n for n in names) == 1  # one honest pointer to the ATC pages

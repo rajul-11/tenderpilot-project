@@ -182,8 +182,11 @@ def match_all(result: ExtractionResult, profile: BusinessProfile, today: date | 
 
 def build_checklist(result: ExtractionResult, profile: BusinessProfile) -> list[ChecklistItem]:
     held = " | ".join(d.lower() for d in profile.documents_held)
+    from .extraction import clean_required_documents  # local import: extraction imports schemas only
+
     items = []
-    for doc in result.required_documents:
+    docs, _ = clean_required_documents(list(result.required_documents))
+    for doc in docs:
         key = doc.lower().split("(")[0].strip()
         first = key.split()[0]
         if key in held or first in held:

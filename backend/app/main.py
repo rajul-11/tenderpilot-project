@@ -67,7 +67,8 @@ def _extraction(tender_id: int) -> ExtractionResult:
 
 @app.get("/health")
 def health():
-    return {"ok": True, "disclaimer": DISCLAIMER}
+    # RENDER_GIT_COMMIT is set by Render, so you can see which commit is really live
+    return {"ok": True, "build": os.environ.get("RENDER_GIT_COMMIT", "local")[:7], "disclaimer": DISCLAIMER}
 
 
 @app.post("/upload")
