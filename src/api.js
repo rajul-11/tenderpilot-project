@@ -18,7 +18,19 @@ async function call(method, path, mockKey) {
   return res.json();
 }
 
-export const loadDemo = () => call("POST", "/demo/load", "POST /demo/load");
+const clearCache = () => {
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith("tp-analysis-"))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    /* storage blocked: ignore */
+  }
+};
+export const loadDemo = () => {
+  clearCache();
+  return call("POST", "/demo/load", "POST /demo/load");
+};
 export const getAnalysis = (id, demo = false) =>
   call("POST", `/analyze/${id}${demo ? "?demo=true" : ""}`, "POST /analyze/1");
 export const getMatch = (id) => call("POST", `/match/${id}`, "POST /match/1");
@@ -57,6 +69,7 @@ export async function uploadChecklistFile(id, itemId, file) {
 }
 
 export async function uploadTender(file) {
+  clearCache();
   if (USE_MOCK) {
     await wait(800);
     return { tender_id: 1, pages: 6 };
@@ -85,4 +98,18 @@ export async function ensureProfile() {
   }
 
   throw new Error(`Profile check failed: ${check.status}`);
+}
+
+export async function patchTask(id, taskId, changes) {
+  if (USE_MOCK) {
+    await wait(200);
+    return null;
+  }
+  const res = await fetch(`${BASE}/tasks/${id}/items/${taskId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
 }

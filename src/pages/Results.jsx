@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Banner from "../Components/Banner";
 import StatusChip from "../Components/StatusChip";
 import EvidencePanel from "../Components/EvidencePanel";
-import { getAnalysis, getMatch, getChecklist, getTasks, ensureProfile } from "../api";
+import { getAnalysis, getMatch, getChecklist, getTasks, ensureProfile, patchTask} from "../api";
 import Stepper from "../Components/Stepper";
 
 const money = (n) =>
@@ -50,6 +50,7 @@ export default function Results() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, error: null, data: null });
+  const [taskError, setTaskError] = useState(null);
   const [selected, setSelected] = useState(null);
 
   const [params] = useSearchParams();
@@ -98,13 +99,31 @@ export default function Results() {
         
     load();
   }, [id, demo]);
+  const toggleTask = async (task) => {
+    const next = task.status === "done" ? "todo" : "done";
+    setTaskError(null);
+    try {
+      await patchTask(id, task.id, { status: next });
+      setState((s) => ({
+        ...s,
+        data: {
+          ...s.data,
+          tasks: s.data.tasks.map((t) =>
+            t.id === task.id ? { ...t, status: next } : t
+          ),
+        },
+      }));
+    } catch (e) {
+      setTaskError("Could not update the task. Please try again.");
+    }
+  };
 
-    if (state.loading) {
+  if (state.loading) {
     return (
       <section className="upload">
         <div className="spinner"></div>
         <h2>Analyzing your tender...</h2>
-        <p className="muted">This can take up to 30 seconds.</p>
+        <p className="muted">This can take up to a minute if the server was asleep  .</p>
         <Stepper />
       </section>
     );
@@ -124,7 +143,9 @@ export default function Results() {
 
   const { tender, reqs, items, tasks } = state.data;
   const byCat = (cats) => reqs.filter((r) => cats.includes(r.category));
-
+  const risks = reqs
+    .filter((r) => r.risk === "high" || r.risk === "watch")
+    .sort((a, b) => (a.risk === "high" ? 0 : 1) - (b.risk === "high" ? 0 : 1));
   return (
     <>
       <Banner />
@@ -167,23 +188,16 @@ export default function Results() {
 
           <div className="card-box">
             <h3>Risks and red flags</h3>
-            <ul>
-              {reqs
-                .filter((r) => r.risk === "high" || r.risk === "watch")
-                .sort(
-                  (a, b) =>
-                    (a.risk === "high" ? 0 : 1) - (b.risk === "high" ? 0 : 1)
-                )
-                .map((r) => (
-                  <Requirement
-                    key={r.id}
-                    r={r}
-                    showRisk
-                    onSelect={setSelected}
-                  />
+            {risks.length === 0 ? (
+              <p className="muted">No red flags found in this tender.</p>
+            ) : (
+              <ul>
+                {risks.map((r) => (
+                  <Requirement key={r.id} r={r} showRisk onSelect={setSelected} />
                 ))}
-            </ul>
-          </div>
+              </ul>
+            )}
+        </div>
 
           <div className="card-box">
             <h3>Documents required</h3>
@@ -207,16 +221,22 @@ export default function Results() {
             <h3>Deadlines and plan</h3>
             <ul>
               {tasks.map((t) => (
-                <li key={t.title}>
+                <li key={t.id ?? t.title} className={t.status === "done" ? "task done" : "task"}>
                   <span>
                     {t.title}
                     <br />
                     <small className="muted">Due {fmtDate(t.due_date)}</small>
                   </span>
-                  <StatusChip value={t.priority} />
+                  <div className="task-actions">
+                    <StatusChip value={t.priority} />
+                    <button className="link small" onClick={() => toggleTask(t)}>
+                      {t.status === "done" ? "Undo" : "Done"}
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
+            {taskError && <p className="error-text">{taskError}</p>}
           </div>
         </div>
       <div className="actions">

@@ -41,6 +41,11 @@ export default function Hero() {
           Upload your own tender
         </button>
       </div>
+      {loading && (
+        <p className="hero-wait">
+          Waking the server, this can take up to a minute...
+        </p>
+      )}
       {error && <p className="hero-error">{error}</p>}
     </section>
   );

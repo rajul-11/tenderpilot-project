@@ -46,6 +46,7 @@ export default function Upload() {
       <section className="upload">
         <div className="spinner"></div>
         <h2>Uploading your tender...</h2>
+        <p className="muted">Waking the server, this can take up to a minute...</p>
       </section>
     );
   }
