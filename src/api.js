@@ -1,8 +1,10 @@
 import mock from "./data/mock.json";
 import profile from "./data/profile.json";
 
-export const BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+export const BASE = (import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000")
+  .trim()
+  .replace(/\/+$/, "");
+export const USE_MOCK = (import.meta.env.VITE_USE_MOCK || "").trim() === "true";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
