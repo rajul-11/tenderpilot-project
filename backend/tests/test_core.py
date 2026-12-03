@@ -272,3 +272,16 @@ def test_evidence_matches_when_pdf_breaks_words_across_lines():
     assert find_page(pages, "essence of the Contract and delivery of Stores") == 1
     assert not evidence_on_page(pages, 1, "essence of the Contract and payment of Stores")
     assert not evidence_on_page(pages, 1, "   ")
+
+
+def test_page_footers_are_removed_and_clause_across_two_pages_is_found():
+    from app.pdf_extract import clean_page_text
+
+    p1 = clean_page_text("16. CRITERIA\nbids are invited from the OEM or A\nuthorized Dealer of OEM.\n10 / 12")
+    p2 = clean_page_text("dealership certificate from OEM shall be submitted along with bid.\n11 / 12")
+    assert "10 / 12" not in p1 and "11 / 12" not in p2
+    pages = ["unrelated page", p1, p2]
+    quote = "bids are invited from the OEM or Authorized Dealer of OEM. dealership certificate from OEM shall be submitted"
+    assert not evidence_on_page(pages, 2, quote)          # not wholly on one page...
+    assert find_page(pages, quote) == 2                   # ...but found where it starts
+    assert find_page(pages, "an invented sentence that is nowhere") is None

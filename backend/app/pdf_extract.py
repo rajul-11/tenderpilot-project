@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 
+_PAGE_FOOTER = re.compile(r"^\s*(page\s+)?\d+\s*(/|of)\s*\d+\s*$", re.IGNORECASE)  # "10 / 12", "Page 3 of 9"
 _CID = re.compile(r"\(cid:\d+\)")
 _DEVANAGARI = re.compile(r"[ऀ-ॿ]+")
 
@@ -22,7 +23,8 @@ def clean_page_text(text: str) -> str:
     text = _CID.sub(" ", text)
     text = _DEVANAGARI.sub(" ", text)
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
-    return "\n".join(ln for ln in lines if ln and re.search(r"[A-Za-z0-9]", ln))
+    return "\n".join(ln for ln in lines
+                     if ln and re.search(r"[A-Za-z0-9]", ln) and not _PAGE_FOOTER.match(ln))
 
 
 def extract_pages(pdf_path: str) -> list[str]:
@@ -73,4 +75,8 @@ def find_page(pages: list[str], snippet: str) -> int | None:
     for i, text in enumerate(pages, start=1):
         if needle in _squash(text):
             return i
+    # a clause can start at the bottom of one page and finish at the top of the next
+    for i in range(len(pages) - 1):
+        if needle in _squash(pages[i]) + _squash(pages[i + 1]):
+            return i + 1
     return None
