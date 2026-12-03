@@ -27,7 +27,7 @@ Base URL: `http://127.0.0.1:8000` (put it in one setting, e.g. `VITE_API_BASE`, 
 | `GET /tasks/{id}` | - | `{tasks: [...], summary: {total, todo, in_progress, done, overdue, next_due}}`. Back-planned from the deadline on the first request, then saved. Task: `{id, title, priority, due_date, status}`, priority `high`/`medium`/`low`, status `todo`/`in_progress`/`done`, sorted by due date. |
 | `PATCH /tasks/{id}/items/{task_id}` | JSON `{title?, priority?, due_date?, status?}` (send only what changes; `due_date` is `YYYY-MM-DD`) | same as `GET /tasks/{id}`, updated |
 | `POST /tasks/{id}` | JSON `{title, priority?, due_date}` | same as `GET /tasks/{id}`, with the new task added (status `todo`) |
-| `GET /proposal/{id}` | - | `{sections: [...], disclaimer}` |
+| `GET /proposal/{id}` | optional `?regenerate=true` | `{sections: [{heading, body, needs_confirmation}], source: "ai"\|"template", note?, disclaimer}` |
 | `GET /tenders/{id}/pdf` | - | the PDF file. Open with `#page=N` for the evidence viewer. |
 | `GET /tenders/{id}/pages` | - | `{pages: [text per page]}` (index 0 is page 1) |
 
@@ -74,7 +74,7 @@ Never write "eligible" or "you will win". Use the wording above. No win percenta
 | Risks and red flags | `/match` requirements where `risk` is `high` (red) or `watch` (amber); show `risk_reason` and link to the evidence page |
 | Documents required | `/checklist` items (`status`: uploaded, missing or needs_review) |
 | Deadlines and plan | `/tasks` (priority high, medium or low; due_date) |
-| Proposal editor | `/proposal` sections; show a yellow marker where `needs_confirmation` is true |
+| Proposal editor | `/proposal` sections; show a yellow marker where `needs_confirmation` is true. The first call can take 10-30 s (Gemini writes it), later calls are instant. If `source` is `"template"`, Gemini was unavailable: show `note` and offer a retry (call again) |
 | Evidence viewer | click a requirement, open `/tenders/{id}/pdf#page={evidence_page}` next to the card |
 
 ## Not available (do not build UI for these yet)

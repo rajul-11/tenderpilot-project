@@ -23,6 +23,7 @@ from .extraction import extract_requirements
 from .matching import (build_checklist, build_proposal, build_tasks, checklist_summary, match_all,
                        tasks_summary)
 from .pdf_extract import extract_pages
+from .proposal import generate_proposal
 from .schemas import (BusinessProfile, ChecklistItem, ChecklistUpdate, ExtractionResult, Task,
                       TaskCreate, TaskUpdate)
 
@@ -67,7 +68,8 @@ def _extraction(tender_id: int) -> ExtractionResult:
 
 @app.get("/health")
 def health():
-    return {"ok": True, "disclaimer": DISCLAIMER}
+    # RENDER_GIT_COMMIT is set by Render, so you can see which commit is really live
+    return {"ok": True, "build": os.environ.get("RENDER_GIT_COMMIT", "local")[:7], "disclaimer": DISCLAIMER}
 
 
 @app.post("/upload")
@@ -122,6 +124,7 @@ def put_profile(profile: BusinessProfile):
         (profile.name, profile.sector, profile.years_active, profile.avg_annual_turnover,
          profile.registrations.model_dump_json(), profile.model_dump_json()))
     conn.commit()
+    db.clear_proposal_drafts(conn)  # drafts were written from the old profile
     return {"id": cur.lastrowid}
 
 
@@ -224,8 +227,21 @@ def task_update(tender_id: int, task_id: int, body: TaskUpdate):
 
 
 @app.get("/proposal/{tender_id}")
-def proposal(tender_id: int):
-    return {"sections": build_proposal(_extraction(tender_id), _profile()), "disclaimer": DISCLAIMER}
+def proposal(tender_id: int, regenerate: bool = False):
+    """AI-written draft (Gemini, from the profile and tender only), saved so reopening is instant.
+
+    If Gemini is unavailable the basic template is returned with "source": "template" and a "note";
+    a template is not saved, so the next request tries the AI again. ?regenerate=true forces a rewrite."""
+    result = _extraction(tender_id)
+    if not regenerate:
+        saved = db.get_proposal_draft(conn, tender_id)
+        if saved:
+            return {"sections": saved["sections"], "source": saved["source"], "disclaimer": DISCLAIMER}
+    profile = _profile()
+    sections, source, note = generate_proposal(result, match_all(result, profile), profile, llm)
+    if source == "ai":
+        db.save_proposal_draft(conn, tender_id, sections, source)
+    return {"sections": sections, "source": source, "note": note, "disclaimer": DISCLAIMER}
 
 
 @app.post("/demo/load")

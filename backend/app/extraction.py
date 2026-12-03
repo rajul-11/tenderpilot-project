@@ -40,6 +40,11 @@ Coverage rules:
 - For a list of required documents, add every item to required_documents AND make a separate
   "documents" requirement for each item that needs a special certificate or authorisation
   (for example an OEM / manufacturer authorisation), with its own evidence_text.
+- Some bids (for example GeM bid documents) list placeholders such as "Additional Doc 1 (Requested
+  in ATC)". Never output a placeholder as a document. Instead read the buyer's Additional Terms and
+  Conditions (ATC) pages, find the documents the bidder must submit with the bid (declarations,
+  annexures, forms, certificates) and list each by its real name, with its own "documents"
+  requirement and evidence_text from that clause. If you cannot find them, leave the placeholder out.
 - Include every commercial risk clause as its own "commercial" requirement: penalties and
   liquidated damages, performance security, payment terms, delivery period, warranty, and
   rights to cancel or reject. These are used to warn small businesses about risky terms.
@@ -57,16 +62,52 @@ def build_prompt(pages: list[str]) -> str:
 
 
 def _json_from(text: str) -> dict:
+    """Pull the first JSON object out of an LLM reply.
+
+    Tolerates ```json fences, prose before or after the object, raw line breaks inside strings and
+    trailing commas, which models produce even when asked for strict JSON.
+    """
     text = text.strip()
-    m = re.search(r"\{.*\}", text, re.DOTALL)  # tolerate ```json fences or stray prose
-    if not m:
+    start = text.find("{")
+    if start < 0:
         raise ValueError("no JSON object in LLM output")
-    return json.loads(m.group(0))
+    body = text[start:]
+    decoder = json.JSONDecoder(strict=False)  # strict=False allows raw newlines inside strings
+    try:
+        obj, _ = decoder.raw_decode(body)  # stops at the end of the first complete object
+    except json.JSONDecodeError:
+        cleaned = re.sub(r",\s*([}\]])", r"\1", body)  # drop trailing commas
+        obj, _ = decoder.raw_decode(cleaned)
+    if not isinstance(obj, dict):
+        raise ValueError("LLM output is not a JSON object")
+    return obj
+
+
+_PLACEHOLDER_DOC = re.compile(r"^\s*additional\s+doc(ument)?s?\s*[-#]?\s*\d+\b", re.IGNORECASE)
+_ATC_NOTE = "Additional documents requested in the buyer's ATC clauses (check the ATC pages)"
+
+
+def clean_required_documents(docs: list[str]) -> tuple[list[str], int]:
+    """Remove 'Additional Doc 1 (Requested in ATC)' style placeholders. They tell the person nothing.
+
+    Returns (documents, number removed). If placeholders were removed and no remaining item already
+    points to the ATC, one honest generic line is added so the person still knows to look there.
+    """
+    kept = [d for d in docs if not _PLACEHOLDER_DOC.match(d or "")]
+    removed = len(docs) - len(kept)
+    if removed and not any("atc" in d.lower() for d in kept):
+        kept.append(_ATC_NOTE)
+    return kept, removed
 
 
 def validate_extraction(raw: dict, pages: list[str]) -> tuple[ExtractionResult, list[str]]:
     """Schema-validate and evidence-check. Returns (result, warnings)."""
     warnings: list[str] = []
+    raw = dict(raw)
+    docs, removed = clean_required_documents([str(d) for d in raw.get("required_documents") or []])
+    if removed:
+        raw["required_documents"] = docs
+        warnings.append(f"removed {removed} placeholder document(s) such as 'Additional Doc 1'")
     reqs = []
     for item in raw.get("requirements", []):
         try:
