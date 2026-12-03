@@ -1,4 +1,5 @@
 """SQLite storage. Tables follow the brief (section 3). No users table: one demo account."""
+import json
 import os
 import sqlite3
 
@@ -95,6 +96,7 @@ def save_requirements(conn: sqlite3.Connection, tender_id: int, result) -> None:
     # (and any statuses or uploads on it are cleared) the next time it is requested.
     conn.execute("DELETE FROM checklist_items WHERE tender_id=?", (tender_id,))
     conn.execute("DELETE FROM tasks WHERE tender_id=?", (tender_id,))  # the deadline may have changed
+    conn.execute("DELETE FROM proposal_drafts WHERE tender_id=?", (tender_id,))  # draft was written from the old analysis
     for r in result.requirements:
         cur = conn.execute(
             "INSERT INTO requirements(tender_id,category,description,evidence_page,evidence_text,req_json)"
@@ -180,3 +182,23 @@ def init_db(path: str | None = None) -> sqlite3.Connection:
     conn.executescript(SCHEMA)
     conn.commit()
     return conn
+
+
+def get_proposal_draft(conn: sqlite3.Connection, tender_id: int):
+    """The saved AI draft as {"source": ..., "sections": [...]}, or None."""
+    row = conn.execute("SELECT sections_json FROM proposal_drafts WHERE tender_id=? ORDER BY id DESC LIMIT 1",
+                       (tender_id,)).fetchone()
+    return json.loads(row["sections_json"]) if row else None
+
+
+def save_proposal_draft(conn: sqlite3.Connection, tender_id: int, sections, source: str) -> None:
+    conn.execute("DELETE FROM proposal_drafts WHERE tender_id=?", (tender_id,))
+    payload = {"source": source, "sections": [s.model_dump() for s in sections]}
+    conn.execute("INSERT INTO proposal_drafts(tender_id, sections_json) VALUES(?,?)", (tender_id, json.dumps(payload)))
+    conn.commit()
+
+
+def clear_proposal_drafts(conn: sqlite3.Connection) -> None:
+    """The business profile changed, so every saved draft is out of date."""
+    conn.execute("DELETE FROM proposal_drafts")
+    conn.commit()
