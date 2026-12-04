@@ -11,10 +11,11 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import threading
 from datetime import date
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -134,8 +135,10 @@ def get_profile():
 
 
 @app.post("/match/{tender_id}")
-def match(tender_id: int):
+def match(tender_id: int, background: BackgroundTasks):
     matched = match_all(_extraction(tender_id), _profile())
+    # Start writing the proposal now: Gemini needs 10-60 s, so it is usually saved before the person opens it
+    background.add_task(_prefetch_proposal, tender_id)
     return {"requirements": matched, "disclaimer": DISCLAIMER}
 
 
@@ -226,22 +229,46 @@ def task_update(tender_id: int, task_id: int, body: TaskUpdate):
     return _tasks_response(tender_id)
 
 
+_PROPOSAL_LOCKS: dict[int, threading.Lock] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def _proposal_lock(tender_id: int) -> threading.Lock:
+    with _LOCKS_GUARD:
+        return _PROPOSAL_LOCKS.setdefault(tender_id, threading.Lock())
+
+
+def _make_proposal(tender_id: int, regenerate: bool = False) -> dict:
+    """Return the saved draft, or write one. One writer per tender: if a background job is already
+    writing it, a page request waits for that job instead of paying for a second Gemini call."""
+    with _proposal_lock(tender_id):
+        result = _extraction(tender_id)
+        if not regenerate:
+            saved = db.get_proposal_draft(conn, tender_id)
+            if saved:
+                return {"sections": saved["sections"], "source": saved["source"], "disclaimer": DISCLAIMER}
+        profile = _profile()
+        sections, source, note = generate_proposal(result, match_all(result, profile), profile, llm)
+        if source == "ai":
+            db.save_proposal_draft(conn, tender_id, sections, source)
+        return {"sections": sections, "source": source, "note": note, "disclaimer": DISCLAIMER}
+
+
+def _prefetch_proposal(tender_id: int) -> None:
+    try:
+        _make_proposal(tender_id)
+    except Exception as e:  # a failed prefetch must never affect the request that started it
+        print(f"[proposal] prefetch failed for tender {tender_id}: {type(e).__name__}: {e}", flush=True)
+
+
 @app.get("/proposal/{tender_id}")
 def proposal(tender_id: int, regenerate: bool = False):
     """AI-written draft (Gemini, from the profile and tender only), saved so reopening is instant.
 
-    If Gemini is unavailable the basic template is returned with "source": "template" and a "note";
-    a template is not saved, so the next request tries the AI again. ?regenerate=true forces a rewrite."""
-    result = _extraction(tender_id)
-    if not regenerate:
-        saved = db.get_proposal_draft(conn, tender_id)
-        if saved:
-            return {"sections": saved["sections"], "source": saved["source"], "disclaimer": DISCLAIMER}
-    profile = _profile()
-    sections, source, note = generate_proposal(result, match_all(result, profile), profile, llm)
-    if source == "ai":
-        db.save_proposal_draft(conn, tender_id, sections, source)
-    return {"sections": sections, "source": source, "note": note, "disclaimer": DISCLAIMER}
+    Writing starts in the background after POST /match, so this usually returns at once. If Gemini is
+    unavailable the basic template is returned with "source": "template" and a "note"; a template is
+    not saved, so the next request tries the AI again. ?regenerate=true forces a rewrite."""
+    return _make_proposal(tender_id, regenerate)
 
 
 @app.post("/demo/load")
