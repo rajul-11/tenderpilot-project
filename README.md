@@ -79,5 +79,5 @@ npm run dev
 
 ## Team
 
-- **Backend and AI:** Utkarsh Sawant (extraction, evidence check, matching, checklist, tasks, proposal, deployment)
-- **Frontend:** Rahini Bauskar (GitHub: rajul-11)
+- **Backend and AI:** Utkarsh Sawant, GitHub utksaw (FastAPI backend: PDF reading, Gemini extraction, evidence check, matching and red flags, checklist, tasks, proposal generator, Render deployment)
+- **Frontend:** Rahini Bauskar, GitHub rajul-11 (React + Vite app: upload, results with Gap Radar and evidence viewer, document checklist and task plan, proposal editor, Vercel deployment)
