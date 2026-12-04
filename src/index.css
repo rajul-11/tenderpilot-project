@@ -1,15 +1,75 @@
 :root {
-  --navy: #0F2A47;
-  --teal: #0D9488;
-  --amber: #F59E0B;
-  --bg: #F8FAFC;
-  --text: #1E293B;
-  --muted: #64748B;
+  --navy: #0b1d33;
+  --teal: #14b8a6;
+  --teal-deep: #0d9488;
+  --amber: #f59e0b;
+  --bg: #0b1d33;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --heading: #ffffff;
+  --glass-bg: rgba(12, 30, 48, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  --glass-shadow-hover: 0 10px 36px rgba(0, 0, 0, 0.34), 0 0 24px rgba(13, 148, 136, 0.28);
+}
+
+@supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+  :root {
+    --glass-bg: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.03)
+    );
+  }
+}
+
+html {
+  min-height: 100%;
+  background: #0b1d33;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
   color: var(--text);
   font-family: "Inter", sans-serif;
+  background: transparent;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 62% 46% at 8% 0%, rgba(13, 148, 136, 0.3), transparent 58%),
+    radial-gradient(ellipse 42% 36% at 96% 10%, rgba(245, 158, 11, 0.16), transparent 56%),
+    radial-gradient(ellipse 48% 38% at 74% 100%, rgba(13, 148, 136, 0.2), transparent 62%),
+    linear-gradient(135deg, #0b1d33 0%, #0c3144 46%, #0a3a38 100%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading);
+}
+
+:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
 }
